@@ -103,4 +103,6 @@ if __name__ == "__main__":
 ```
 to be used with `--database=stdout: | python stdout_torrents.py`
 
+Over all my tests, I noticed that when I merge a newly created torrent database of ~100k torrents in my 19M torrents database, nearly all of them were new. But, is there a "bubbling" effect, where my magneticod instance is trapped within its own neighbours?
+
 …to be continued.
