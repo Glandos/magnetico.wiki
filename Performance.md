@@ -58,44 +58,27 @@ import json
 from datetime import datetime
 
 
-def stat_loop(stats: list[float], prefix=""):
-    if len(stats) == 0:
-        return
-    first = stats[0]
-    break_index = 0
-    for (ts, index) in enumerate(stats):
-        if ts > first + 60:
-            break_index = index
-            break
-
-    if break_index == 0:
-        break_index = len(stats)
-    rate = break_index / 60
-    print(f"{prefix}At {datetime.now()}: {rate:.3} torrents per second")
-    return stats[break_index:]
-
-
 def main():
     seen_hashes = set()
-    new_stats = []
-    seen_stats = []
+    start = datetime.now().timestamp()
+    last_report = start
+    duplicate_count = 0
+    print(f'Starting at {datetime.now()}')
+    print('timestamp;new torrent rate;duplicate torrent rate', flush=True)
+
     for line in sys.stdin:
         info = json.loads(line)
         torrent_hash = info.get("infoHash")
-        now = datetime.now().timestamp()
         if torrent_hash in seen_hashes:
-            # print(f"X", end='', flush=True)
-            seen_stats.append(now)
-            if now - seen_stats[0] > 60:
-                # print()
-                seen_stats = stat_loop(seen_stats, "Duplicated: ")
+            duplicate_count += 1
         else:
             seen_hashes.add(torrent_hash)
-            # print('.', end='', flush=True)
-            new_stats.append(now)
-            if now - new_stats[0] > 60:
-                # print()
-                new_stats = stat_loop(new_stats, "New: ")
+
+        now = datetime.now().timestamp()
+        if now - last_report > 30:
+            since_start = now - start
+            print(f'{now};{len(seen_hashes) / since_start};{duplicate_count / since_start}', flush=True)
+            last_report = now
 
 
 if __name__ == "__main__":
